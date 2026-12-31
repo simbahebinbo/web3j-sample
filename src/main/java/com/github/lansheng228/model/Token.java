@@ -1,19 +1,28 @@
 package com.github.lansheng228.model;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Token {
 
-    public String contractAddress;
-    public int decimals;
-    public String name;
+    /**
+     * 合约地址
+     */
+    private String contractAddress;
 
-    public Token(String contractAddress) {
-        this.contractAddress = contractAddress;
-        this.decimals = 0;
-    }
+    /**
+     * 精度
+     */
+    private int decimals;
 
-    public Token(String contractAddress, int decimals) {
-        this.contractAddress = contractAddress;
-        this.decimals = decimals;
-    }
+    /**
+     * 名称
+     */
+    private String name;
 }
-

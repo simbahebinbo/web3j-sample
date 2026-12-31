@@ -26,6 +26,21 @@ import java.time.ZoneId;
 @Slf4j
 public class Filter {
 
+    /**
+     * 样例遍历的起始区块号
+     */
+    private static final BigInteger START_BLOCK_NUMBER = BigInteger.valueOf(1);
+
+    /**
+     * 样例遍历的结束区块号
+     */
+    private static final BigInteger END_BLOCK_NUMBER = BigInteger.valueOf(5);
+
+    /**
+     * 样例统计的交易笔数
+     */
+    private static final int TRANSACTION_COUNT_LIMIT = 3;
+
     private static Web3j web3j;
 
     public static void main(String[] args) {
@@ -96,8 +111,8 @@ public class Filter {
      * 区块简略信息
      */
     private static void replayBlockSimpleFilter(Web3j web3j) {
-        BigInteger startBlock = BigInteger.valueOf(1);
-        BigInteger endBlock = BigInteger.valueOf(5);
+        BigInteger startBlock = START_BLOCK_NUMBER;
+        BigInteger endBlock = END_BLOCK_NUMBER;
 
         Disposable subscription = web3j.
                 replayPastBlocksFlowable(
@@ -113,8 +128,8 @@ public class Filter {
      * 区块详细信息
      */
     private static void replayBlockFullFilter(Web3j web3j) {
-        BigInteger startBlock = BigInteger.valueOf(1);
-        BigInteger endBlock = BigInteger.valueOf(5);
+        BigInteger startBlock = START_BLOCK_NUMBER;
+        BigInteger endBlock = END_BLOCK_NUMBER;
 
         Disposable subscription = web3j.
                 replayPastBlocksFlowable(
@@ -139,8 +154,8 @@ public class Filter {
      * 遍历旧交易
      */
     private static void replayTransactionFilter(Web3j web3j) {
-        BigInteger startBlock = BigInteger.valueOf(1);
-        BigInteger endBlock = BigInteger.valueOf(5);
+        BigInteger startBlock = START_BLOCK_NUMBER;
+        BigInteger endBlock = END_BLOCK_NUMBER;
 
         Disposable subscription = web3j.replayPastTransactionsFlowable(
                         DefaultBlockParameter.valueOf(startBlock),
@@ -156,7 +171,7 @@ public class Filter {
      * 区块简略信息
      */
     private static void catchUpBlockSimpleFilter(Web3j web3j) {
-        BigInteger startBlock = BigInteger.valueOf(1);
+        BigInteger startBlock = START_BLOCK_NUMBER;
 
         Disposable subscription = web3j.replayPastAndFutureBlocksFlowable(
                         DefaultBlockParameter.valueOf(startBlock), false)
@@ -171,7 +186,7 @@ public class Filter {
      * 区块详细信息
      */
     private static void catchUpBlockFullFilter(Web3j web3j) {
-        BigInteger startBlock = BigInteger.valueOf(1);
+        BigInteger startBlock = START_BLOCK_NUMBER;
 
         Disposable subscription = web3j.replayPastAndFutureBlocksFlowable(
                         DefaultBlockParameter.valueOf(startBlock), true)
@@ -195,7 +210,7 @@ public class Filter {
      * 遍历旧交易，监听新交易
      */
     private static void catchUpTransactionFilter(Web3j web3j) {
-        BigInteger startBlock = BigInteger.valueOf(1);
+        BigInteger startBlock = START_BLOCK_NUMBER;
 
         Disposable subscription = web3j.replayPastAndFutureTransactionsFlowable(
                         DefaultBlockParameter.valueOf(startBlock))
@@ -207,7 +222,7 @@ public class Filter {
      */
     private static void countingTransactionFilter(Web3j web3j) {
         Disposable subscription = web3j.transactionFlowable()
-                .take(3)
+                .take(TRANSACTION_COUNT_LIMIT)
                 .map(Transaction::getValue)
                 .reduce(BigInteger.ZERO, BigInteger::add)
                 .subscribe(total -> {

@@ -21,6 +21,17 @@ import java.math.BigInteger;
 public class TransactionClient {
 
     private static final BigDecimal defaultGasPrice = BigDecimal.valueOf(5);
+
+    /**
+     * 账号解锁有效时间 单位秒
+     */
+    private static final BigInteger UNLOCK_DURATION_SECONDS = BigInteger.valueOf(60L);
+
+    /**
+     * 等待交易上链时间 单位毫秒
+     */
+    private static final long WAIT_MILLIS = 10_000L;
+
     private static final String fromAddress = "0xb4352408a1fAa75f49256D7E0665292d164F608c";
     private static final String toAddress = "0xB0031507C4800AFFe12AAF070Da60C273b097a3A";
     private static Web3j web3j;
@@ -33,7 +44,7 @@ public class TransactionClient {
         log.info("转账前:");
         getBalance(fromAddress);
         sendTransaction();
-        TimeUtil.sleep(10 * 1000);
+        TimeUtil.sleep(WAIT_MILLIS);
         log.info("转账后:");
         getBalance(fromAddress);
     }
@@ -124,14 +135,12 @@ public class TransactionClient {
      */
     private static String sendTransaction() {
         String password = "123";
-        //解锁有效时间，单位秒
-        BigInteger unlockDuration = BigInteger.valueOf(60L);
         BigDecimal amount = new BigDecimal("0.00000555");
         String txHash = null;
 
         try {
             PersonalUnlockAccount personalUnlockAccount =
-                    admin.personalUnlockAccount(fromAddress, password, unlockDuration).send();
+                    admin.personalUnlockAccount(fromAddress, password, UNLOCK_DURATION_SECONDS).send();
             if (personalUnlockAccount.accountUnlocked()) {
                 log.info("解锁成功");
                 BigInteger value = Convert.toWei(amount, Convert.Unit.ETHER).toBigInteger();

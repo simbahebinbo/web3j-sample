@@ -14,6 +14,11 @@ public class CommonConstant {
      */
     public static final String SEPARATOR_SEMICOLON = ";";
 
+    /**
+     * 十六进制前缀
+     */
+    public static final String HEX_PREFIX = "0x";
+
     public static final String SEPARATOR_QUESTION_MARK = "?";
 
     public static final String SEPARATOR_COLON = ":";

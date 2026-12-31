@@ -15,12 +15,28 @@ import org.web3j.tx.gas.StaticGasProvider;
 import org.web3j.utils.Convert;
 
 import java.io.File;
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.net.URL;
 
 
 @Slf4j
 public class UserManagementSolSample {
+
+    /**
+     * 部署合约的gas价格 单位GWEI
+     */
+    private static final BigDecimal GAS_PRICE_GWEI = BigDecimal.valueOf(10);
+
+    /**
+     * 部署合约的gas上限
+     */
+    private static final BigInteger DEPLOY_GAS_LIMIT = BigInteger.valueOf(3_000_000L);
+
+    /**
+     * 等待交易上链时间 单位毫秒
+     */
+    private static final long WAIT_MILLIS = 10_000L;
 
     private static Web3j web3j;
 
@@ -45,8 +61,8 @@ public class UserManagementSolSample {
 
     private static String deploy(Credentials credentials) {
         ContractGasProvider contractGasProvider = new StaticGasProvider(
-                Convert.toWei("10", Convert.Unit.GWEI).toBigInteger(),
-                BigInteger.valueOf(3000000));
+                Convert.toWei(GAS_PRICE_GWEI, Convert.Unit.GWEI).toBigInteger(),
+                DEPLOY_GAS_LIMIT);
 
         RemoteCall<UserManagement> deploy = UserManagement.deploy(web3j, credentials, contractGasProvider);
 
@@ -84,7 +100,7 @@ public class UserManagementSolSample {
                 log.info("注册成功");
             }
 
-            TimeUtil.sleep(10 * 1000);
+            TimeUtil.sleep(WAIT_MILLIS);
 
             // 初次登录
             Boolean canLogin = contract.doLogin(userName, userPassword).send();
@@ -98,7 +114,7 @@ public class UserManagementSolSample {
             contract.updatePassword(userName, userNewPassword);
             log.info("修改密码成功");
 
-            TimeUtil.sleep(10 * 1000);
+            TimeUtil.sleep(WAIT_MILLIS);
 
             //使用旧密码再次登录
             canLogin = contract.doLogin(userName, userPassword).send();
@@ -134,5 +150,3 @@ public class UserManagementSolSample {
         }
     }
 }
-
-

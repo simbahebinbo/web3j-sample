@@ -1,6 +1,6 @@
 package com.github.lansheng228;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.github.lansheng228.common.CommonConstant;
 import com.github.lansheng228.utils.Environment;
 import com.github.lansheng228.utils.TimeUtil;
@@ -47,6 +47,37 @@ import java.util.List;
 public class ColdWallet {
 
     private static final BigDecimal defaultGasPrice = BigDecimal.valueOf(5);
+
+    /**
+     * 账号解锁有效时间 单位秒
+     */
+    private static final BigInteger UNLOCK_DURATION_SECONDS = BigInteger.valueOf(60L);
+
+    /**
+     * 等待交易上链时间 单位毫秒
+     */
+    private static final long WAIT_MILLIS = 10_000L;
+
+    /**
+     * 向冷钱包转入的ETH数量
+     */
+    private static final BigDecimal IN_ETH_AMOUNT = BigDecimal.valueOf(10.123456);
+
+    /**
+     * 向冷钱包转入的token数量
+     */
+    private static final BigInteger IN_TOKEN_AMOUNT = BigInteger.valueOf(1_234_564_321L);
+
+    /**
+     * 从冷钱包转出的ETH数量
+     */
+    private static final BigDecimal OUT_ETH_AMOUNT = BigDecimal.valueOf(0.512789);
+
+    /**
+     * 从冷钱包转出的token数量
+     */
+    private static final BigInteger OUT_TOKEN_AMOUNT = BigInteger.valueOf(12_398L);
+
     private static final String fromAddr = "0xB0031507C4800AFFe12AAF070Da60C273b097a3A";
     private static final String fromPassword = "123";
     private static final String toAddr = "0xb4352408a1fAa75f49256D7E0665292d164F608c";
@@ -75,19 +106,19 @@ public class ColdWallet {
             log.info("转入钱包之前： toAddress: " + toAddr + " ethBalance(wei): " + getETHBalance(toAddr) + "    tokenBalance: " + getTokenBalance(toAddr, contractAddress));
 
             //给新创建的冷钱包转 ETH 和 token
-            sendTransaction(fromAddr, fromPassword, walletAddress, BigDecimal.valueOf(10.123456));
-            sendTokenTransaction(fromAddr, fromPassword, contractAddress, walletAddress, BigInteger.valueOf(1234564321L));
+            sendTransaction(fromAddr, fromPassword, walletAddress, IN_ETH_AMOUNT);
+            sendTokenTransaction(fromAddr, fromPassword, contractAddress, walletAddress, IN_TOKEN_AMOUNT);
 
-            TimeUtil.sleep(10 * 1000);
+            TimeUtil.sleep(WAIT_MILLIS);
             log.info("转入钱包之后： walletAddress: " + walletAddress + " ethBalance(wei): " + getETHBalance(walletAddress) + "   tokenBalance: " + getTokenBalance(walletAddress, contractAddress));
             log.info("转入钱包之后： fromAddress: " + fromAddr + " ethBalance(wei): " + getETHBalance(fromAddr) + "    tokenBalance: " + getTokenBalance(fromAddr, contractAddress));
             log.info("转入钱包之后： toAddress: " + toAddr + " ethBalance(wei): " + getETHBalance(toAddr) + "    tokenBalance: " + getTokenBalance(toAddr, contractAddress));
 
             //从冷钱包转账到某个地址
-            testTransaction(walletAddress, privateKey, toAddr, BigDecimal.valueOf(0.512789));
-            testTokenTransaction(walletAddress, privateKey, contractAddress, toAddr, BigInteger.valueOf(12398L));
+            testTransaction(walletAddress, privateKey, toAddr, OUT_ETH_AMOUNT);
+            testTokenTransaction(walletAddress, privateKey, contractAddress, toAddr, OUT_TOKEN_AMOUNT);
 
-            TimeUtil.sleep(10 * 1000);
+            TimeUtil.sleep(WAIT_MILLIS);
             log.info("转出钱包之后： walletAddress: " + walletAddress + " ethBalance(wei): " + getETHBalance(walletAddress) + "  tokenBalance: " + getTokenBalance(walletAddress, contractAddress));
             log.info("转出钱包之后： fromAddress: " + fromAddr + " ethBalance(wei): " + getETHBalance(fromAddr) + "    tokenBalance: " + getTokenBalance(fromAddr, contractAddress));
             log.info("转出钱包之后： toAddress: " + toAddr + " ethBalance(wei): " + getETHBalance(toAddr) + "    tokenBalance: " + getTokenBalance(toAddr, contractAddress));
@@ -227,8 +258,8 @@ public class ColdWallet {
         RawTransaction rawTransaction =
                 RawTransaction.createTransaction(nonce, gasPrice, gasLimit, to, value, data);
 
-        if (privateKey.startsWith("0x")) {
-            privateKey = privateKey.substring(2);
+        if (privateKey.startsWith(CommonConstant.HEX_PREFIX)) {
+            privateKey = privateKey.substring(CommonConstant.HEX_PREFIX.length());
         }
         ECKeyPair ecKeyPair = ECKeyPair.create(new BigInteger(privateKey, 16));
         Credentials credentials = Credentials.create(ecKeyPair);
@@ -247,13 +278,11 @@ public class ColdWallet {
 
 
     private static String sendTransaction(String from, String password, String to, BigDecimal amount) {
-        //解锁有效时间，单位秒
-        BigInteger unlockDuration = BigInteger.valueOf(60L);
         String txHash = null;
 
         try {
             PersonalUnlockAccount personalUnlockAccount =
-                    admin.personalUnlockAccount(from, password, unlockDuration).send();
+                    admin.personalUnlockAccount(from, password, UNLOCK_DURATION_SECONDS).send();
             if (personalUnlockAccount.accountUnlocked()) {
                 log.info("解锁成功");
                 BigInteger value = Convert.toWei(amount, Convert.Unit.ETHER).toBigInteger();
@@ -362,13 +391,11 @@ public class ColdWallet {
      * 代币转账
      */
     public static String sendTokenTransaction(String from, String password, String contract, String to, BigInteger amount) {
-        //解锁有效时间，单位秒
-        BigInteger unlockDuration = BigInteger.valueOf(60L);
         String txHash = null;
 
         try {
             PersonalUnlockAccount personalUnlockAccount =
-                    admin.personalUnlockAccount(from, password, unlockDuration).send();
+                    admin.personalUnlockAccount(from, password, UNLOCK_DURATION_SECONDS).send();
             if (personalUnlockAccount.accountUnlocked()) {
                 String methodName = "transfer";
                 List<Type> inputParameters = new ArrayList<>();

@@ -38,6 +38,22 @@ public class TokenClient {
     private static final String fromPassword = "123";
     private static final String contractAddress = "0x1ba45da3df0db8d37aeaa22f92f40fa60fbe1a09";
     private static final String emptyAddress = "0x0000000000000000000000000000000000000000";
+
+    /**
+     * 账号解锁有效时间 单位秒
+     */
+    private static final BigInteger UNLOCK_DURATION_SECONDS = BigInteger.valueOf(10L);
+
+    /**
+     * 缺省gas价格 单位GWEI
+     */
+    private static final BigDecimal defaultGasPrice = BigDecimal.valueOf(5);
+
+    /**
+     * 代币转账gas上限
+     */
+    private static final BigInteger TOKEN_TRANSFER_GAS_LIMIT = BigInteger.valueOf(60_000L);
+
     private static Web3j web3j;
     private static Admin admin;
 
@@ -241,7 +257,7 @@ public class TokenClient {
 
         try {
             PersonalUnlockAccount personalUnlockAccount =
-                    admin.personalUnlockAccount(fromAddr, passwd, BigInteger.valueOf(10)).send();
+                    admin.personalUnlockAccount(fromAddr, passwd, UNLOCK_DURATION_SECONDS).send();
             if (personalUnlockAccount.accountUnlocked()) {
                 String methodName = "transfer";
                 List<Type> inputParameters = new ArrayList<>();
@@ -265,8 +281,8 @@ public class TokenClient {
                         web3j.ethGetTransactionCount(fromAddr, DefaultBlockParameterName.PENDING).sendAsync().get();
                 BigInteger nonce = ethGetTransactionCount.getTransactionCount();
                 BigInteger gasPrice =
-                        Convert.toWei(BigDecimal.valueOf(5), Convert.Unit.GWEI).toBigInteger();
-                BigInteger gasLimit = BigInteger.valueOf(60000);
+                        Convert.toWei(defaultGasPrice, Convert.Unit.GWEI).toBigInteger();
+                BigInteger gasLimit = TOKEN_TRANSFER_GAS_LIMIT;
 
                 Transaction transaction =
                         Transaction.createFunctionCallTransaction(

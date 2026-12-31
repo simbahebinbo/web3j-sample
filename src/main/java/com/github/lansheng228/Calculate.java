@@ -12,6 +12,11 @@ import java.util.Arrays;
 @Slf4j
 public class Calculate {
 
+    /**
+     * sha3哈希值中合约地址的起始字节偏移
+     */
+    private static final int ADDRESS_BYTE_OFFSET = 12;
+
     public static void main(String[] args) {
         calculateContractAddress("0x6c0f49aF552F2326DD851b68832730CB7b6C0DaF".toLowerCase(), 294);
 
@@ -28,7 +33,7 @@ public class Calculate {
     private static String calculateContractAddress(String address, long nonce) {
         byte[] addressAsBytes = Numeric.hexStringToByteArray(address);
         byte[] calculatedAddressAsBytes = Hash.sha3(RlpEncoder.encode(new RlpList(RlpString.create(addressAsBytes), RlpString.create(nonce))));
-        calculatedAddressAsBytes = Arrays.copyOfRange(calculatedAddressAsBytes, 12, calculatedAddressAsBytes.length);
+        calculatedAddressAsBytes = Arrays.copyOfRange(calculatedAddressAsBytes, ADDRESS_BYTE_OFFSET, calculatedAddressAsBytes.length);
         String calculatedAddressAsHex = Numeric.toHexString(calculatedAddressAsBytes);
         log.info("calculatedAddressAsHex: " + calculatedAddressAsHex);
 

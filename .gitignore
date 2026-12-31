@@ -35,5 +35,19 @@ buildNumber.properties
 *.diff
 *.patch
 *.tmp
+*.class
 .factorypath
+
+# os ignore
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# editor ignore
+.vscode/
+*.swp
+*.orig
+
+# workbuddy ignore
+.workbuddy/
 

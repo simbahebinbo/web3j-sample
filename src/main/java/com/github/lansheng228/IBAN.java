@@ -10,6 +10,51 @@ import static java.lang.Integer.parseInt;
 public class IBAN {
 
     /**
+     * IBAN 国家代码 ETH为XE
+     */
+    private static final String IBAN_COUNTRY_CODE = "XE";
+
+    /**
+     * 计算校验位前的占位校验码
+     */
+    private static final String PLACEHOLDER_CHECK_DIGITS = "00";
+
+    /**
+     * BBAN长度 IBAN规定为30
+     */
+    private static final int BBAN_LENGTH = 30;
+
+    /**
+     * IBAN校验除数
+     */
+    private static final int IBAN_MODULUS = 97;
+
+    /**
+     * 计算校验位时的基数
+     */
+    private static final int CHECK_DIGIT_MODULUS = 98;
+
+    /**
+     * 取模运算时的分块长度
+     */
+    private static final int MOD_CHUNK_SIZE = 9;
+
+    /**
+     * 二维码串前缀
+     */
+    private static final String QR_IBAN_PREFIX = "iban:";
+
+    /**
+     * 二维码串token参数名
+     */
+    private static final String TOKEN_PARAM = "token=";
+
+    /**
+     * 二维码串amount参数名
+     */
+    private static final String AMOUNT_PARAM = "amount=";
+
+    /**
      * 根据官方支持的IBAN规则生成二维码
      */
     public static void main(String[] args) {
@@ -23,11 +68,11 @@ public class IBAN {
         String address = encodeAddress.toLowerCase().substring(2);
         BigInteger value = new BigInteger(address, 16);
         StringBuilder bban = new StringBuilder(value.toString(36).toUpperCase());
-        while (bban.length() < 15 * 2) {
+        while (bban.length() < BBAN_LENGTH) {
             bban.insert(0, '0');
         }
         log.info("bban: " + bban);
-        String iban = "XE00" + bban;
+        String iban = IBAN_COUNTRY_CODE + PLACEHOLDER_CHECK_DIGITS + bban;
 
         iban = iban.substring(4) + iban.substring(0, 4);
         StringBuilder code = new StringBuilder();
@@ -45,18 +90,18 @@ public class IBAN {
         String remainder = code.toString();
         String block;
         while (remainder.length() > 2) {
-            int endPoint = Math.min(remainder.length(), 9);
+            int endPoint = Math.min(remainder.length(), MOD_CHUNK_SIZE);
             block = remainder.substring(0, endPoint);
-            remainder = parseInt(block, 10) % 97 + remainder.substring(block.length());
+            remainder = parseInt(block, 10) % IBAN_MODULUS + remainder.substring(block.length());
         }
         log.info("remainder: " + remainder);
 
-        int checkNum = parseInt(remainder, 10) % 97;
-        String checkDigit = ("0" + (98 - checkNum));
+        int checkNum = parseInt(remainder, 10) % IBAN_MODULUS;
+        String checkDigit = ("0" + (CHECK_DIGIT_MODULUS - checkNum));
         checkDigit = checkDigit.substring(checkDigit.length() - 2);
         log.info("checkDigit: " + checkDigit);
-        String IBAN = "XE" + checkDigit + bban;
-        String qrCodeString = "iban:" + IBAN + "?token=ETH&amount=5";
+        String IBAN = IBAN_COUNTRY_CODE + checkDigit + bban;
+        String qrCodeString = QR_IBAN_PREFIX + IBAN + "?token=ETH&amount=5";
         log.info("IBAN " + IBAN);
         log.info("验证 " + validateIBAN(IBAN));
         log.info("qrcode " + qrCodeString);
@@ -84,7 +129,7 @@ public class IBAN {
         }
 
         BigInteger bigInt = new BigInteger(sb.toString());
-        int mod = bigInt.mod(BigInteger.valueOf(97)).intValue();
+        int mod = bigInt.mod(BigInteger.valueOf(IBAN_MODULUS)).intValue();
         log.info("mod: " + mod);
 
         return mod == 1;
@@ -92,19 +137,19 @@ public class IBAN {
 
     private static String decodeQRString(String result) {
         int ibanEndpoint = result.indexOf("?");
-        String iban = result.substring(5, ibanEndpoint < 0 ? result.length() : ibanEndpoint);
+        String iban = result.substring(QR_IBAN_PREFIX.length(), ibanEndpoint < 0 ? result.length() : ibanEndpoint);
         String address = IBAN2Address(iban);
         String query = result.substring(ibanEndpoint + 1);
         String[] params = query.split("&");
         String token = null;
         String amount = null;
         for (String param : params) {
-            if (param.startsWith("token=")) {
-                token = param.substring(6);
+            if (param.startsWith(TOKEN_PARAM)) {
+                token = param.substring(TOKEN_PARAM.length());
                 continue;
             }
-            if (param.startsWith("amount=")) {
-                amount = param.substring(7);
+            if (param.startsWith(AMOUNT_PARAM)) {
+                amount = param.substring(AMOUNT_PARAM.length());
             }
         }
         log.info("decodeQRString");

@@ -1,7 +1,5 @@
 package com.github.lansheng228;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.lansheng228.common.CommonConstant;
 import com.github.lansheng228.model.EthHDWallet;
 import com.github.lansheng228.utils.DateUtil;
@@ -12,14 +10,15 @@ import org.bitcoinj.crypto.HDKeyDerivation;
 import org.bitcoinj.crypto.MnemonicCode;
 import org.bitcoinj.crypto.MnemonicException;
 import org.bitcoinj.wallet.DeterministicSeed;
-import org.web3j.crypto.CipherException;
 import org.web3j.crypto.ECKeyPair;
 import org.web3j.crypto.Wallet;
 import org.web3j.crypto.WalletFile;
+import org.web3j.crypto.exception.CipherException;
 import org.web3j.protocol.ObjectMapperFactory;
 import org.web3j.utils.Numeric;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -38,10 +37,21 @@ import java.util.List;
  */
 @Slf4j
 public class EthMnemonic {
+
     /**
      * 通用的以太坊基于bip44协议的助记词路径 （imtoken jaxx Metamask myetherwallet）
      */
     private static final String ETH_TYPE = "m/44'/60'/0'/0/0";
+
+    /**
+     * 助记词种子强度（位数）
+     */
+    private static final int SEED_STRENGTH_BITS = 128;
+
+    /**
+     * 密码最小长度
+     */
+    private static final int MIN_PASSWORD_LENGTH = 8;
 
     private static final SecureRandom secureRandom = new SecureRandom();
 
@@ -83,15 +93,14 @@ public class EthMnemonic {
             return null;
         }
 
-        if (password.length() < 8) {
+        if (password.length() < MIN_PASSWORD_LENGTH) {
             //密码过短
             log.warn("密码过短");
             return null;
         }
 
         String passphrase = "";
-        long creationTimeSeconds = DateUtil.currentTimeMillis() / 1000;
-        DeterministicSeed ds = new DeterministicSeed(secureRandom, 128, passphrase);
+        DeterministicSeed ds = new DeterministicSeed(secureRandom, SEED_STRENGTH_BITS, passphrase);
         return createEthWallet(ds, pathArray, password);
     }
 
@@ -108,7 +117,7 @@ public class EthMnemonic {
             log.warn("内容不对");
             return null;
         }
-        if (password.length() < 8) {
+        if (password.length() < MIN_PASSWORD_LENGTH) {
             //密码过短
             log.warn("密码过短");
             return null;
@@ -147,7 +156,7 @@ public class EthMnemonic {
             log.info("验证助记词 " + checkMnemonic);
 
         } catch (MnemonicException.MnemonicLengthException | MnemonicException.MnemonicWordException |
-                 MnemonicException.MnemonicChecksumException | CipherException | IOException e) {
+                 MnemonicException.MnemonicChecksumException | CipherException e) {
             log.warn(e.getMessage());
         }
 
@@ -187,7 +196,7 @@ public class EthMnemonic {
                     keyPair.getPublicKey().toString(16),
                     mnemonic, dkKey.getPathAsString(),
                     "0x" + walletFile.getAddress(), jsonStr);
-        } catch (CipherException | JsonProcessingException e) {
+        } catch (CipherException | JacksonException e) {
             log.warn(e.getMessage());
         }
 

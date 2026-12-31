@@ -1,25 +1,45 @@
 package com.github.lansheng228.model;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.util.List;
 
-
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class EthHDWallet {
 
-    String privateKey;
-    String publicKey;
-    List<String> mnemonic;
-    String mnemonicPath;
-    String address;
-    String keystore;
+    /**
+     * 私钥
+     */
+    private String privateKey;
 
+    /**
+     * 公钥
+     */
+    private String publicKey;
 
-    public EthHDWallet(String privateKey, String publicKey, List<String> mnemonic, String mnemonicPath, String address, String keystore) {
-        this.privateKey = privateKey;
-        this.publicKey = publicKey;
-        this.mnemonic = mnemonic;
-        this.mnemonicPath = mnemonicPath;
-        this.address = address;
-        this.keystore = keystore;
-    }
+    /**
+     * 助记词
+     */
+    private List<String> mnemonic;
+
+    /**
+     * 助记词路径
+     */
+    private String mnemonicPath;
+
+    /**
+     * 地址
+     */
+    private String address;
+
+    /**
+     * keystore json串
+     */
+    private String keystore;
 }
-

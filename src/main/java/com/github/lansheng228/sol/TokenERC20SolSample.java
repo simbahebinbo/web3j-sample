@@ -13,12 +13,38 @@ import org.web3j.tx.gas.StaticGasProvider;
 import org.web3j.utils.Convert;
 
 import java.io.File;
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.net.URL;
 
 
 @Slf4j
 public class TokenERC20SolSample {
+
+    /**
+     * 部署合约的gas价格 单位GWEI
+     */
+    private static final BigDecimal GAS_PRICE_GWEI = BigDecimal.valueOf(10);
+
+    /**
+     * 部署合约的gas上限
+     */
+    private static final BigInteger DEPLOY_GAS_LIMIT = BigInteger.valueOf(3_000_000L);
+
+    /**
+     * 合约调用的gas上限
+     */
+    private static final BigInteger TRANSFER_GAS_LIMIT = BigInteger.valueOf(100_000L);
+
+    /**
+     * 代币初始发行量
+     */
+    private static final BigInteger INITIAL_SUPPLY = BigInteger.valueOf(5_201_314L);
+
+    /**
+     * 转账金额 单位为代币最小精度
+     */
+    private static final BigInteger TRANSFER_AMOUNT = BigInteger.valueOf(1_000_000_000_000_000_000L);
 
     private static Web3j web3j;
 
@@ -44,12 +70,12 @@ public class TokenERC20SolSample {
     private static String deploy(Credentials credentials) {
 
         ContractGasProvider contractGasProvider = new StaticGasProvider(
-                Convert.toWei("10", Convert.Unit.GWEI).toBigInteger(),
-                BigInteger.valueOf(3000000));
+                Convert.toWei(GAS_PRICE_GWEI, Convert.Unit.GWEI).toBigInteger(),
+                DEPLOY_GAS_LIMIT);
 
         RemoteCall<TokenERC20> deploy = TokenERC20.deploy(web3j, credentials,
                 contractGasProvider,
-                BigInteger.valueOf(5201314),
+                INITIAL_SUPPLY,
                 "my token", "mt");
         String contractAddress = null;
         try {
@@ -66,15 +92,15 @@ public class TokenERC20SolSample {
 
     private static void use(Credentials credentials, String contractAddress) {
         ContractGasProvider contractGasProvider = new StaticGasProvider(
-                Convert.toWei("10", Convert.Unit.GWEI).toBigInteger(),
-                BigInteger.valueOf(100000));
+                Convert.toWei(GAS_PRICE_GWEI, Convert.Unit.GWEI).toBigInteger(),
+                TRANSFER_GAS_LIMIT);
 
         TokenERC20 contract = TokenERC20.load(contractAddress, web3j, credentials, contractGasProvider);
         String myAddress = "0xB0031507C4800AFFe12AAF070Da60C273b097a3A";
 
         try {
             //从发行账户向某个地址转账
-            contract.transfer(myAddress, BigInteger.valueOf(1000000000000000000L)).send();
+            contract.transfer(myAddress, TRANSFER_AMOUNT).send();
             //该账户余额
             log.info("myAddress {} balance(wei): {}", myAddress, contract.balanceOf(myAddress).send());
             //发行的币总量
@@ -88,5 +114,3 @@ public class TokenERC20SolSample {
         }
     }
 }
-
-
